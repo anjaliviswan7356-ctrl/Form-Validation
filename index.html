@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>To-Do List App</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg,#667eea,#764ba2);
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            min-height:100vh;
+            margin:0;
+        }
+
+        .container{
+            width:450px;
+            background:white;
+            padding:20px;
+            border-radius:15px;
+            box-shadow:0 0 15px rgba(0,0,0,0.2);
+        }
+
+        h2{
+            text-align:center;
+            color:#333;
+        }
+
+        input{
+            width:70%;
+            padding:10px;
+            border:1px solid #ccc;
+            border-radius:5px;
+        }
+
+        button{
+            padding:10px;
+            border:none;
+            border-radius:5px;
+            cursor:pointer;
+            margin:2px;
+        }
+
+        .addBtn{
+            background:#28a745;
+            color:white;
+        }
+
+        .filterBtn{
+            background:#007bff;
+            color:white;
+        }
+
+        ul{
+            list-style:none;
+            padding:0;
+        }
+
+        li{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            background:#f4f4f4;
+            margin:8px 0;
+            padding:10px;
+            border-radius:5px;
+        }
+
+        .completed{
+            text-decoration:line-through;
+            color:gray;
+        }
+
+        .delete{
+            background:red;
+            color:white;
+        }
+
+        .error{
+            color:red;
+            font-size:14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📝 To-Do List</h2>
+
+    <input type="text" id="taskInput" placeholder="Enter task">
+    <button class="addBtn" onclick="addTask()">Add</button>
+
+    <p id="error" class="error"></p>
+
+    <div style="margin-top:10px;">
+        <button class="filterBtn" onclick="filterTasks('all')">All</button>
+        <button class="filterBtn" onclick="filterTasks('active')">Active</button>
+        <button class="filterBtn" onclick="filterTasks('completed')">Completed</button>
+    </div>
+
+    <ul id="taskList"></ul>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let currentFilter = "all";
+
+function saveTasks(){
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function addTask(){
+
+    let input = document.getElementById("taskInput");
+    let taskText = input.value.trim();
+
+    let regex = /^[A-Za-z0-9 .,!?()-]{3,50}$/;
+
+    if(!regex.test(taskText)){
+        document.getElementById("error").innerHTML =
+        "Task must be 3-50 valid characters.";
+        return;
+    }
+
+    document.getElementById("error").innerHTML = "";
+
+    tasks.push({
+        text: taskText,
+        completed: false
+    });
+
+    saveTasks();
+    input.value = "";
+    displayTasks();
+}
+
+function displayTasks(){
+
+    let list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((task,index)=>{
+
+        if(currentFilter==="active" && task.completed) return;
+        if(currentFilter==="completed" && !task.completed) return;
+
+        let li = document.createElement("li");
+
+        li.innerHTML = `
+            <span class="${task.completed ? 'completed':''}"
+                  onclick="toggleTask(${index})">
+                ${task.text}
+            </span>
+
+            <button class="delete"
+                    onclick="deleteTask(${index})">
+                Delete
+            </button>
+        `;
+
+        list.appendChild(li);
+    });
+}
+
+function toggleTask(index){
+    tasks[index].completed = !tasks[index].completed;
+    saveTasks();
+    displayTasks();
+}
+
+function deleteTask(index){
+    tasks.splice(index,1);
+    saveTasks();
+    displayTasks();
+}
+
+function filterTasks(filter){
+    currentFilter = filter;
+    displayTasks();
+}
+
+displayTasks();
+</script>
+
+</body>
+</html>
